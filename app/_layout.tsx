@@ -12,6 +12,7 @@ export default function Layout() {
       <Stack.Screen name="profile" />
       <Stack.Screen name="settings" />
       <Stack.Screen name="team" />
+      <Stack.Screen name="ar" options={{ headerShown: false }} />
     </Stack>
   );
 }

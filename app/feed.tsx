@@ -273,11 +273,21 @@ export default function FeedScreen() {
         <AppBackground>
             <View style={styles.container}>
                 <BlurView intensity={80} tint="dark" style={styles.header}>
-                    <View style={styles.logoBox}>
-                        <Text style={styles.logoTextMain}>GLITCH_</Text>
-                        <Text style={styles.logoTextSub}>TAG</Text>
+                    <View style={styles.headerLeft}>
+                        <View style={styles.logoBox}>
+                            <Text style={styles.logoTextMain}>GLITCH_</Text>
+                            <Text style={styles.logoTextSub}>TAG</Text>
+                        </View>
+                        <Text style={styles.headerSub}>POSTER_FEED</Text>
                     </View>
-                    <Text style={styles.headerSub}>POSTER_FEED</Text>
+                    {/* Buton AR */}
+                    <TouchableOpacity
+                        style={styles.arBtn}
+                        onPress={() => router.push("/ar")}
+                    >
+                        <Ionicons name="eye-outline" size={18} color="#007AFF" />
+                        <Text style={styles.arBtnText}>AR</Text>
+                    </TouchableOpacity>
                 </BlurView>
 
                 {loading ? (
@@ -361,8 +371,10 @@ const styles = StyleSheet.create({
     header: {
         paddingTop: 55, paddingBottom: 15, paddingHorizontal: 25,
         borderBottomWidth: 1, borderBottomColor: "rgba(0,122,255,0.3)",
-        alignItems: "center", backgroundColor: "rgba(0,0,0,0.3)",
+        flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+        backgroundColor: "rgba(0,0,0,0.3)",
     },
+    headerLeft: { alignItems: "center" },
     logoBox: {
         flexDirection: "row", backgroundColor: "rgba(0,122,255,0.1)",
         paddingHorizontal: 16, paddingVertical: 6,
@@ -370,7 +382,14 @@ const styles = StyleSheet.create({
     },
     logoTextMain: { color: "#fff", fontSize: 20, fontWeight: "bold" },
     logoTextSub: { color: "#007AFF", fontSize: 20, fontWeight: "bold" },
-    headerSub: { color: "#555", fontSize: 11, letterSpacing: 3, marginTop: 4 },
+    headerSub: { color: "#555", fontSize: 11, letterSpacing: 3 },
+    arBtn: {
+        flexDirection: "row", alignItems: "center", gap: 6,
+        backgroundColor: "rgba(0,122,255,0.1)",
+        borderWidth: 1, borderColor: "rgba(0,122,255,0.4)",
+        paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12,
+    },
+    arBtnText: { color: "#007AFF", fontSize: 13, fontWeight: "bold", letterSpacing: 1 },
     emptyBox: {
         margin: 30, padding: 35, borderRadius: 24, alignItems: "center",
         borderWidth: 1, borderColor: "rgba(255,255,255,0.1)",

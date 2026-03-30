@@ -22,6 +22,7 @@ export default function AuthScreen() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [modal, setModal] = useState<{
     visible: boolean;
     type: "error" | "success";
@@ -46,7 +47,7 @@ export default function AuthScreen() {
         ]),
       ])
     ).start();
-  }, [opacityAnim, pulseAnim]);
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -56,7 +57,7 @@ export default function AuthScreen() {
       if (session) router.replace("/feed");
     });
     return () => listener.subscription.unsubscribe();
-  }, [router]);
+  }, []);
 
   const showError = (title: string, message: string) => {
     setModal({ visible: true, type: "error", title, message });
@@ -68,7 +69,7 @@ export default function AuthScreen() {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      showError("INPUT_ERROR", "Fill in email and password.");
+      showError("INPUT_ERROR", "Completează email și parola.");
       return;
     }
     setLoading(true);
@@ -79,11 +80,11 @@ export default function AuthScreen() {
 
   const handleSignUp = async () => {
     if (!email || !password) {
-      showError("INPUT_ERROR", "Fill in email and password.");
+      showError("INPUT_ERROR", "Completează email și parola.");
       return;
     }
     if (password.length < 6) {
-      showError("INPUT_ERROR", "Password must be at least 6 characters.");
+      showError("INPUT_ERROR", "Parola trebuie să aibă minim 6 caractere.");
       return;
     }
     setLoading(true);
@@ -94,12 +95,9 @@ export default function AuthScreen() {
     });
     setLoading(false);
     if (error) {
-      showError("ERROR", error.message);
+      showError("EROARE", error.message);
     } else {
-      showSuccess(
-        "ACCOUNT_CREATED",
-        "Check your email to confirm your account, then sign in."
-      );
+      showSuccess("CONT_CREAT", "Verifică email-ul pentru a confirma contul, apoi loghează-te.");
     }
   };
 
@@ -121,71 +119,87 @@ export default function AuthScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.glassWrapper}>
-            <BlurView intensity={90} tint="dark" style={styles.blurContainer}>
+            <Animated.View
+              style={[styles.logoContainer, { transform: [{ scale: pulseAnim }], opacity: opacityAnim }]}
+            >
+              <View style={styles.logoBox}>
+                <Text style={styles.logoTextMain}>GLITCH_</Text>
+                <Text style={styles.logoTextSub}>TAG</Text>
+              </View>
+            </Animated.View>
 
-              <Animated.View
-                style={[styles.logoContainer, { transform: [{ scale: pulseAnim }], opacity: opacityAnim }]}
-              >
-                <View style={styles.logoBox}>
-                  <Text style={styles.logoTextMain}>GLITCH_</Text>
-                  <Text style={styles.logoTextSub}>TAG</Text>
-                </View>
-              </Animated.View>
+            <Text style={styles.title}>
+              {isSignUp ? "CREATE_ACCOUNT" : "SYSTEM_OVERRIDE"}
+            </Text>
+            <Text style={styles.subtitle}>
+              {isSignUp ? "Join the network" : "Ready for digital vandalism?"}
+            </Text>
 
-              <Text style={styles.title}>
-                {isSignUp ? "CREATE_ACCOUNT" : "SYSTEM_OVERRIDE"}
-              </Text>
-              <Text style={styles.subtitle}>
-                {isSignUp ? "Join the network" : "Ready for digital vandalism?"}
-              </Text>
+            <View style={styles.form}>
+              {/* Email */}
+              <View style={styles.inputWrapper}>
+                <Ionicons name="terminal-outline" size={20} color="#007AFF" />
+                <TextInput
+                  style={styles.input}
+                  placeholder="EMAIL"
+                  placeholderTextColor="#666"
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                />
+              </View>
 
-              <View style={styles.form}>
-                <View style={styles.inputWrapper}>
-                  <Ionicons name="terminal-outline" size={20} color="#007AFF" />
-                  <TextInput
-                    style={styles.input}
-                    placeholder="EMAIL"
-                    placeholderTextColor="#666"
-                    value={email}
-                    onChangeText={setEmail}
-                    autoCapitalize="none"
-                    keyboardType="email-address"
-                  />
-                </View>
-
-                <View style={styles.inputWrapper}>
-                  <Ionicons name="lock-closed-outline" size={20} color="#007AFF" />
-                  <TextInput
-                    style={styles.input}
-                    placeholder="PASSWORD"
-                    placeholderTextColor="#666"
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                  />
-                </View>
-
+              {/* Password cu ochi */}
+              <View style={styles.passwordWrapper}>
+                <Ionicons
+                  name="lock-closed-outline"
+                  size={20}
+                  color="#007AFF"
+                  style={{ marginLeft: 15 }}
+                />
+                <TextInput
+                  style={[styles.input, { flex: 1, marginLeft: 10, marginRight: 0 }]}
+                  placeholder="PASSWORD"
+                  placeholderTextColor="#666"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={!showPassword}
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                />
                 <TouchableOpacity
-                  style={[styles.loginButton, loading && { opacity: 0.6 }]}
-                  onPress={isSignUp ? handleSignUp : handleLogin}
-                  disabled={loading}
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  style={styles.eyeBtn}
+                  activeOpacity={0.7}
                 >
-                  <Text style={styles.loginButtonText}>
-                    {loading ? "PROCESSING..." : isSignUp ? "CREATE ACCOUNT" : "LOGIN"}
-                  </Text>
+                  <Ionicons
+                    name={showPassword ? "eye-off-outline" : "eye-outline"}
+                    size={22}
+                    color="#007AFF"
+                  />
                 </TouchableOpacity>
               </View>
 
-              <View style={styles.footer}>
-                <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)}>
-                  <Text style={styles.footerLink}>
-                    {isSignUp ? "Already have an account? Login" : "Don't have an account? Request Access"}
-                  </Text>
-                </TouchableOpacity>
-                <Text style={styles.credits}>VER. 1.0.26 | iTEC OVERRIDE</Text>
-              </View>
+              <TouchableOpacity
+                style={[styles.loginButton, loading && { opacity: 0.6 }]}
+                onPress={isSignUp ? handleSignUp : handleLogin}
+                disabled={loading}
+              >
+                <Text style={styles.loginButtonText}>
+                  {loading ? "SE PROCESEAZĂ..." : isSignUp ? "CREEAZĂ CONT" : "LOGIN"}
+                </Text>
+              </TouchableOpacity>
+            </View>
 
-            </BlurView>
+            <View style={styles.footer}>
+              <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)}>
+                <Text style={styles.footerLink}>
+                  {isSignUp ? "Ai deja cont? Login" : "Nu ai cont? Request Access"}
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.credits}>VER. 1.0.26 | iTEC OVERRIDE</Text>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -194,14 +208,10 @@ export default function AuthScreen() {
       <Modal visible={modal.visible} animationType="fade" transparent>
         <View style={styles.modalOverlay}>
           <BlurView intensity={95} tint="dark" style={styles.modalCard}>
-
-            {/* Header */}
             <View style={styles.modalHeader}>
               <Text style={styles.modalHeaderMain}>SYSTEM</Text>
               <Text style={styles.modalHeaderSub}> ALERT</Text>
             </View>
-
-            {/* Icon */}
             <View style={[
               styles.modalIconCircle,
               isError ? styles.modalIconCircleError : styles.modalIconCircleSuccess,
@@ -213,31 +223,21 @@ export default function AuthScreen() {
                 {isError ? "✕" : "✓"}
               </Text>
             </View>
-
-            {/* Title */}
             <Text style={[
               styles.modalTitle,
               isError ? styles.modalTitleError : styles.modalTitleSuccess,
             ]}>
               {modal.title}
             </Text>
-
-            {/* Message */}
             <Text style={styles.modalMessage}>{modal.message}</Text>
-
-            {/* Button */}
             <TouchableOpacity
-              style={[
-                styles.modalBtn,
-                isError ? styles.modalBtnError : styles.modalBtnSuccess,
-              ]}
+              style={[styles.modalBtn, isError ? styles.modalBtnError : styles.modalBtnSuccess]}
               onPress={handleModalClose}
             >
               <Text style={styles.modalBtnText}>
                 {isError ? "RETRY" : "OK"}
               </Text>
             </TouchableOpacity>
-
           </BlurView>
         </View>
       </Modal>
@@ -249,44 +249,79 @@ const styles = StyleSheet.create({
   keyboardView: { flex: 1 },
   scrollContainer: { flexGrow: 1, justifyContent: "center", padding: 25 },
   glassWrapper: {
-    borderRadius: 30, overflow: "hidden",
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
-  },
-  blurContainer: {
-    padding: 35, alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.4)",
+    borderRadius: 30,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.15)",
+    backgroundColor: "rgba(0,0,0,0.55)",
+    padding: 35,
+    alignItems: "center",
   },
   logoContainer: { marginBottom: 30 },
   logoBox: {
     flexDirection: "row",
     backgroundColor: "rgba(0,122,255,0.1)",
-    paddingHorizontal: 20, paddingVertical: 10,
-    borderRadius: 15, borderWidth: 1, borderColor: "#007AFF",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "#007AFF",
   },
   logoTextMain: { color: "#fff", fontSize: 26, fontWeight: "bold" },
   logoTextSub: { color: "#007AFF", fontSize: 26, fontWeight: "bold" },
-  title: { fontSize: 22, fontWeight: "bold", color: "#fff", letterSpacing: 2, marginBottom: 5 },
-  subtitle: { fontSize: 13, color: "#888", marginBottom: 35, textTransform: "uppercase" },
+  title: {
+    fontSize: 22, fontWeight: "bold", color: "#fff",
+    letterSpacing: 2, marginBottom: 5,
+  },
+  subtitle: {
+    fontSize: 13, color: "#888",
+    marginBottom: 35, textTransform: "uppercase",
+  },
   form: { width: "100%" },
   inputWrapper: {
-    flexDirection: "row", alignItems: "center",
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: "rgba(255,255,255,0.05)",
-    borderRadius: 12, marginBottom: 15,
-    paddingHorizontal: 15, height: 60,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.1)",
+    borderRadius: 12,
+    marginBottom: 15,
+    paddingHorizontal: 15,
+    height: 60,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
   },
-  input: { flex: 1, color: "#fff", fontSize: 16, marginLeft: 10 },
+  passwordWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderRadius: 12,
+    marginBottom: 15,
+    height: 60,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+  },
+  eyeBtn: {
+    width: 52,
+    height: 60,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  input: {
+    flex: 1,
+    color: "#fff",
+    fontSize: 16,
+    marginLeft: 10,
+  },
   loginButton: {
-    backgroundColor: "#007AFF", height: 60,
-    borderRadius: 12, justifyContent: "center",
-    alignItems: "center", marginTop: 10,
+    backgroundColor: "#007AFF",
+    height: 60,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 10,
   },
   loginButtonText: { color: "#fff", fontSize: 18, fontWeight: "bold", letterSpacing: 2 },
   footer: { marginTop: 30, alignItems: "center" },
   footerLink: { color: "#007AFF", fontWeight: "bold", fontSize: 14 },
   credits: { color: "#444", fontSize: 10, marginTop: 25 },
-
-  // Modal
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.85)",
@@ -306,14 +341,8 @@ const styles = StyleSheet.create({
     justifyContent: "center", alignItems: "center",
     marginBottom: 16, borderWidth: 1.5,
   },
-  modalIconCircleError: {
-    backgroundColor: "rgba(239,68,68,0.1)",
-    borderColor: "#ef4444",
-  },
-  modalIconCircleSuccess: {
-    backgroundColor: "rgba(0,255,120,0.1)",
-    borderColor: "#00FF78",
-  },
+  modalIconCircleError: { backgroundColor: "rgba(239,68,68,0.1)", borderColor: "#ef4444" },
+  modalIconCircleSuccess: { backgroundColor: "rgba(0,255,120,0.1)", borderColor: "#00FF78" },
   modalIconText: { fontSize: 24, fontWeight: "bold" },
   modalIconTextError: { color: "#ef4444" },
   modalIconTextSuccess: { color: "#00FF78" },
